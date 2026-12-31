@@ -51,7 +51,7 @@ html {
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   background: transparent;
   color: var(--text);
   line-height: 1.6;
@@ -344,7 +344,7 @@ body {
   text-decoration: none;
   color: #0b0d12;
   font-size: 14px;
-  font-family: 'Poppins', sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-weight: 500;
   border-radius: 40px;
   transition: all 0.3s ease;
@@ -401,6 +401,7 @@ body {
 }
 
 .hero-ref-eyebrow {
+  font-family: 'Space Mono', monospace;
   font-size: 0.85rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -416,21 +417,124 @@ body {
   transform: translateY(0);
 }
 
+/* 5-Phase Hero Stage & Typography */
+.hero-stage {
+  position: relative;
+  min-height: clamp(9.5rem, 26vw, 22rem);
+  display: flex;
+  align-items: center;
+  background: transparent;
+}
+
 .hero-ref-lines {
-  font-family: 'Space Grotesk', sans-serif;
+  position: relative;
+  width: 100%;
+  font-family: 'Syne', 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: -0.03em;
   font-weight: 800;
   font-size: clamp(3.6rem, 11.5vw, 9.2rem);
-  line-height: 0.92;
-  letter-spacing: -0.045em;
+  line-height: 0.94;
+  letter-spacing: -0.04em;
   text-transform: uppercase;
-  min-height: 2em;
   color: #0b0d12;
+  min-height: 3em;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   background: transparent;
+  transition: transform 520ms cubic-bezier(0.4, 0, 0.2, 1), opacity 360ms ease;
+  will-change: transform, opacity;
 }
 
 .hero-ref-lines .line {
   display: block;
+  transform-origin: left center;
+  transition:
+    transform 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 450ms cubic-bezier(0.22, 1, 0.36, 1),
+    letter-spacing 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.hero-ref-lines .line.is-swap {
+  opacity: 0;
+  transform: translateY(14px) scaleY(0.92);
+  letter-spacing: -0.01em;
+}
+
+/* DRYAND-style 3-Line Full-Bleed Expand & Collapse */
+.hero-ref-lines.is-expanded {
+  width: 100%;
+  gap: 0.04em;
+  min-height: auto;
+}
+
+.hero-ref-lines.is-expanded .line {
+  font-size: clamp(2.8rem, 9.2vw, 7.6rem);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  transform: scaleX(1.06);
+  transform-origin: left center;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease;
+}
+
+.hero-ref-lines.is-collapsing .line {
+  transform: scaleX(0.35);
+  opacity: 0.35;
+  transition: transform 520ms cubic-bezier(0.65, 0, 0.35, 1), opacity 420ms ease;
+}
+
+.hero-single {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  font-family: 'Syne', 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  font-size: clamp(2.6rem, 7.8vw, 5.8rem);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  color: #0b0d12;
   background: transparent;
+  opacity: 0;
+  transform: translateY(16px) scale(0.96);
+  pointer-events: none;
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.hero-stage.is-converged .hero-ref-lines {
+  opacity: 0;
+  transform: scale(0.88);
+  pointer-events: none;
+}
+
+.hero-stage.is-converged .hero-single {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.hero-role {
+  font-family: 'Space Mono', monospace;
+  margin-top: 1rem;
+  font-size: clamp(0.95rem, 1.8vw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1f242d;
+  min-height: 1.6em;
+  background: transparent;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 250ms ease, transform 250ms ease;
+}
+
+.hero-role.is-hidden {
+  opacity: 0;
+  transform: translateY(8px);
 }
 
 .btn {
@@ -1184,7 +1288,7 @@ body {
   border: 2px solid rgba(255, 255, 255, 0.75);
   border-radius: 15px;
   color: var(--text);
-  font-family: 'Poppins', sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 1rem;
   transition: all 0.3s ease;
 }
@@ -1213,6 +1317,12 @@ body {
 
 /* ============ Responsive Design ============ */
 @media (max-width: 768px) {
+  .hero-ref-lines.is-expanded .line {
+    font-size: clamp(1.9rem, 7.6vw, 3.2rem);
+    letter-spacing: -0.02em;
+    transform: scaleX(1.03);
+  }
+
   .about .section-header {
     text-align: center;
   }

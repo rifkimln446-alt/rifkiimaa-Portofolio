@@ -6,7 +6,7 @@
     <title>Portofolio Rifki - Industrial Engineering</title>
     <link rel="stylesheet" href="portfolio-style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/vue@3.3.4/dist/vue.global.js"></script>
 </head>
 <body>
@@ -74,12 +74,21 @@
             </a>
         </nav>
 
-        <!-- Hero Section (Minimal: Constellation + Kinetic Name Only) -->
-        <section id="home" class="hero hero-ref">
+        <!-- Hero Section (Minimal: Constellation + 5-Phase Kinetic Name) -->
+        <section id="home" class="hero hero-ref is-ready">
             <canvas id="constellation-canvas" class="constellation-canvas"></canvas>
             <div class="hero-ref-inner">
                 <div class="hero-ref-eyebrow">{{ currentLang === 'id' ? 'HALO, SAYA' : "HI, I'M" }}</div>
-                <h1 id="heroRefLines" class="hero-ref-lines" aria-label="Rifki Maulana"></h1>
+
+                <div class="hero-stage" :class="{ 'is-converged': heroConverged }" aria-live="polite">
+                    <h1 id="heroRefLines" class="hero-ref-lines" aria-label="Rifki Maulana">
+                        <span class="line">R</span>
+                        <span class="line">MAULANA</span>
+                    </h1>
+                    <div id="heroSingle" class="hero-single">RIFKI MAULANA</div>
+                </div>
+
+                <p id="heroRole" class="hero-role" :class="{ 'is-hidden': heroRoleHidden }">{{ heroRoleText }}</p>
             </div>
         </section>
 
@@ -299,7 +308,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #f4f5f7;
+        background: transparent;
         color: #0b0d12;
         overflow: hidden;
     }
@@ -316,15 +325,16 @@
     .hero-ref-inner {
         position: relative;
         z-index: 2;
-        width: min(920px, 90vw);
+        width: min(1120px, 92vw);
         text-align: left;
+        background: transparent;
     }
 
     .hero-ref-eyebrow {
-        font-size: 0.85rem;
+        font-size: 1.85rem;
         letter-spacing: 0.14em;
         text-transform: uppercase;
-        color: #555;
+        color: #374151;
         margin-bottom: 0.75rem;
         opacity: 0;
         transform: translateY(10px);
@@ -336,18 +346,117 @@
         transform: translateY(0);
     }
 
+    .hero-stage {
+        position: relative;
+        min-height: clamp(9.5rem, 26vw, 22rem);
+        display: flex;
+        align-items: center;
+        background: transparent;
+    }
+
     .hero-ref-lines {
-        font-family: 'Space Grotesk', sans-serif;
+        position: relative;
+        width: 100%;
+        font-family: 'Syne', 'Plus Jakarta Sans', sans-serif;
+        letter-spacing: -0.03em;
         font-weight: 800;
-        font-size: clamp(2.8rem, 8.5vw, 6.4rem);
+        font-size: clamp(3.8rem, 9.5vw, 7.4rem);
         line-height: 0.96;
         letter-spacing: -0.04em;
         text-transform: uppercase;
-        min-height: 2em;
+        color: #0b0d12;
+        background: transparent;
+        transition: transform 520ms cubic-bezier(0.4, 0, 0.2, 1), opacity 360ms ease;
     }
 
     .hero-ref-lines .line {
         display: block;
+        transform-origin: left center;
+        transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease;
+        will-change: transform, opacity;
+    }
+
+    /* DRYAND-style 3-Line Full-Bleed Expand & Collapse */
+    .hero-ref-lines.is-expanded {
+        width: 100%;
+        gap: 0.04em;
+        min-height: auto;
+    }
+
+    .hero-ref-lines.is-expanded .line {
+        font-size: clamp(3.4rem, 9.6vw, 8.2rem);
+        line-height: 0.92;
+        letter-spacing: -0.03em;
+        white-space: nowrap;
+        transform: scaleX(1.06);
+        transform-origin: left center;
+        transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease;
+    }
+
+    .hero-ref-lines.is-collapsing .line {
+        transform: scaleX(0.35);
+        opacity: 0.35;
+        transition: transform 520ms cubic-bezier(0.65, 0, 0.35, 1), opacity 420ms ease;
+    }
+
+    .hero-single {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        font-family: 'Syne', 'Plus Jakarta Sans', sans-serif;
+        letter-spacing: -0.03em;
+        font-weight: 800;
+        font-size: clamp(3.6rem, 8.8vw, 6.8rem);
+        line-height: 0.96;
+        letter-spacing: -0.04em;
+        text-transform: uppercase;
+        color: #0b0d12;
+        opacity: 0;
+        transform: translateY(16px) scale(0.96);
+        pointer-events: none;
+        transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 500ms cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: transform, opacity;
+    }
+
+    .hero-stage.is-converged .hero-ref-lines {
+        opacity: 0;
+        transform: scale(0.88);
+        pointer-events: none;
+    }
+
+    .hero-stage.is-converged .hero-single {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+    .hero-role {
+        font-family: 'Syne', 'Plus Jakarta Sans', sans-serif;
+        letter-spacing: -0.03em;
+        margin-top: 1rem;
+        font-size: clamp(0.95rem, 1.8vw, 1.25rem);
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #1f242d;
+        min-height: 1.6em;
+        background: transparent;
+        opacity: 1;
+        transform: translateY(0);
+        transition: opacity 250ms ease, transform 250ms ease;
+    }
+
+    .hero-role.is-hidden {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    @media (max-width: 768px) {
+        .hero-ref-lines.is-expanded .line {
+            font-size: clamp(1.8rem, 7.4vw, 3.1rem);
+            letter-spacing: -0.02em;
+            transform: scaleX(1.03);
+        }
     }
 
     [v-cloak] { display: none; }
@@ -409,6 +518,9 @@ createApp({
     data() {
         return {
             heroRevealed: false,
+            heroConverged: false,
+            heroRoleHidden: false,
+            heroRoleText: '',
             currentLang: localStorage.getItem('language') || 'id',
             translations: {
                 id: {
@@ -442,7 +554,7 @@ createApp({
                     btnViewWork: 'View My Work', btnDownloadCV: 'Download CV',
                     aboutTitle: 'About Me', aboutSubtitle: 'Get to know me better',
                     aboutHeading: 'Hello! I\'m Rifki Maulana',
-                    aboutText1: 'Hi, I\'m Rifki Maulana—an Industrial Engineering graduate passionate about solving real-world problems through data, systems thinking, and continuous improvement. My experience spans manufacturing, warehouse optimization, project execution, and engineering design, where I have contributed to process improvements, operational planning, and data-driven decision making.',
+                    aboutText1: 'Hi, I\'m Rifki Maulana Industrial Engineering graduate passionate about solving real-world problems through data, systems thinking, and continuous improvement. My experience spans manufacturing, warehouse optimization, project execution, and engineering design, where I have contributed to process improvements, operational planning, and data-driven decision making.',
                     aboutText2: 'In addition to technical expertise, I possess a personality that prioritizes vision, collaboration, commitment, and learning for consistent growth. Therefore, I intend to build a professional career in operations (technical), management, development, and organizational empowerment while continuing to create solutions that deliver sustainable impact.',
                     statYears: 'Years Experience', statProjects: 'Projects Completed', statClients: 'Happy Clients',
                     skillsTitle: 'Skills & Technologies', skillsSubtitle: 'Tools I work with',
@@ -480,19 +592,19 @@ createApp({
                   type: 'pdf', thumbnail: 'Sertifikat PKM.png', pdfUrl: 'Sertifikat PKM.pdf' }
             ],
             skills: [
-                { name: 'SkethcUp, AutoCAD', icon: 'fas fa-drafting-compass', progress: 95, visible: false },
+                { name: 'SketchUp, AutoCAD', icon: 'fas fa-drafting-compass', progress: 95, visible: false },
                 { name: 'Data Analyst (Supply Chain)', icon: 'fas fa-chart-line', progress: 90, visible: false },
                 { name: 'Microsoft Office', icon: 'fas fa-file-word', progress: 88, visible: false },
                 { name: 'Plant Simulation', icon: 'fas fa-industry', progress: 85, visible: false },
                 { name: 'Design Grafis | Canva, A. Illustrator, etc', icon: 'fas fa-palette', progress: 82, visible: false },
                 { name: 'English', icon: 'fas fa-language', progress: 87, visible: false },
                 { name: 'K3 (Kesehatan & Keselamatan Kerja)', icon: 'fas fa-hard-hat', progress: 95, visible: false },
-                { name: 'Power Bi', icon: 'fas fa-chart-bar', progress: 90, visible: false }
+                { name: 'Power BI', icon: 'fas fa-chart-bar', progress: 90, visible: false }
             ],
             projects: [
                 { id: 1, image: 'Front Iso.jpg',
                   titleEn: 'Drafters', titleId: 'Platform Drafter',
-                  descEn: 'Create a greenhouse design starting from the reservoir room, sterile room, to calculating teh RAB',
+                  descEn: 'Create a greenhouse design starting from the reservoir room, sterile room, to calculating the RAB',
                   descId: 'Buat desain rumah kaca mulai dari ruang reservoir, ruang steril, hingga menghitung RAB.',
                   tags: ['SketchUp', 'AutoCAD', 'Plant Simulation'] },
                 { id: 2, image: 'Power BI.png',
@@ -532,6 +644,8 @@ createApp({
             parallaxY: 0,
             wallpaperParallax: { transform: 'translate3d(0px, 0px, 0px)' },
             _heroAnimTimers: [],
+            _heroTimelineActive: false,
+            _roleInterval: null,
             _constellationCleanup: null
         };
     },
@@ -540,130 +654,213 @@ createApp({
     },
     methods: {
         initConstellation() {
-            const canvas = document.getElementById('constellation-canvas');
-            const hero = document.getElementById('home');
-            if (!canvas || !hero) return;
+    const canvas = document.getElementById('constellation-canvas');
+    const hero = document.getElementById('home');
+    if (!canvas || !hero) return;
 
-            const ctx = canvas.getContext('2d');
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            let w = hero.clientWidth || window.innerWidth;
-            let h = hero.clientHeight || window.innerHeight;
-            let rafId = null;
+    const ctx = canvas.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let w = hero.clientWidth || window.innerWidth;
+    let h = hero.clientHeight || window.innerHeight;
+    let rafId = null;
 
-            const resize = () => {
-                w = hero.clientWidth || window.innerWidth;
-                h = hero.clientHeight || window.innerHeight;
-                canvas.width = w * dpr;
-                canvas.height = h * dpr;
-                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            };
-            resize();
+    const resize = () => {
+        w = hero.clientWidth || window.innerWidth;
+        h = hero.clientHeight || window.innerHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
 
-            const mouse = { x: null, y: null };
-            const count = Math.min(85, Math.floor((w * h) / 14000));
-            const pts = Array.from({ length: count }, () => ({
-                x: Math.random() * w,
-                y: Math.random() * h,
-                vx: (Math.random() - 0.5) * 0.35,
-                vy: (Math.random() - 0.5) * 0.35
-            }));
+    const mouse = { x: null, y: null };
+    const count = Math.min(75, Math.floor((w * h) / 14500));
+    const pts = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.28,
+        vy: (Math.random() - 0.5) * 0.28,
+        r: 2.6 + Math.random() * 2.2 // ukuran partikel lebih jelas (2.6px - 4.8px)
+    }));
 
-            const onMove = (e) => {
-                const r = hero.getBoundingClientRect();
-                mouse.x = e.clientX - r.left;
-                mouse.y = e.clientY - r.top;
-            };
-            const onLeave = () => {
-                mouse.x = null;
-                mouse.y = null;
-            };
+    const onMove = (e) => {
+        const r = hero.getBoundingClientRect();
+        mouse.x = e.clientX - r.left;
+        mouse.y = e.clientY - r.top;
+    };
+    const onLeave = () => {
+        mouse.x = null;
+        mouse.y = null;
+    };
 
-            window.addEventListener('resize', resize);
-            hero.addEventListener('mousemove', onMove);
-            hero.addEventListener('mouseleave', onLeave);
+    window.addEventListener('resize', resize);
+    hero.addEventListener('mousemove', onMove);
+    hero.addEventListener('mouseleave', onLeave);
 
-            const loop = () => {
-                ctx.clearRect(0, 0, w, h);
-                for (let i = 0; i < pts.length; i++) {
-                    const p = pts[i];
-                    p.x = (p.x + p.vx + w) % w;
-                    p.y = (p.y + p.vy + h) % h;
+    const loop = () => {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < pts.length; i++) {
+            const p = pts[i];
+            p.x = (p.x + p.vx + w) % w;
+            p.y = (p.y + p.vy + h) % h;
 
-                    if (mouse.x !== null) {
-                        const dx = p.x - mouse.x;
-                        const dy = p.y - mouse.y;
-                        const dist = Math.hypot(dx, dy);
-                        if (dist < 110 && dist > 0) {
-                            p.x += (dx / dist) * 0.6;
-                            p.y += (dy / dist) * 0.6;
-                        }
-                    }
-
-                    ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    for (let j = i + 1; j < pts.length; j++) {
-                        const q = pts[j];
-                        const d = Math.hypot(p.x - q.x, p.y - q.y);
-                        if (d < 125) {
-                            ctx.strokeStyle = `rgba(15, 23, 42, ${(1 - d / 125) * 0.14})`;
-                            ctx.lineWidth = 0.8;
-                            ctx.beginPath();
-                            ctx.moveTo(p.x, p.y);
-                            ctx.lineTo(q.x, q.y);
-                            ctx.stroke();
-                        }
-                    }
+            if (mouse.x !== null) {
+                const dx = p.x - mouse.x;
+                const dy = p.y - mouse.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist < 130 && dist > 0) {
+                    p.x += (dx / dist) * 0.65;
+                    p.y += (dy / dist) * 0.65;
                 }
-                rafId = requestAnimationFrame(loop);
-            };
-            loop();
+            }
 
-            this._constellationCleanup = () => {
-                if (rafId) cancelAnimationFrame(rafId);
-                window.removeEventListener('resize', resize);
-                hero.removeEventListener('mousemove', onMove);
-                hero.removeEventListener('mouseleave', onLeave);
-            };
-        },
-        playNameExpand(lines = ['RIFKI', 'MAULANA']) {
-            const container = document.getElementById('heroRefLines');
-            const hero = document.getElementById('home');
-            if (!container || !hero) return;
+            // Halo lembut + inti partikel biar kontras di atas wallpaper terang
+            ctx.fillStyle = 'rgba(0, 122, 255, 0.16)';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r * 2.1, 0, Math.PI * 2);
+            ctx.fill();
 
-            this._heroAnimTimers.forEach((id) => {
-                clearTimeout(id);
-                clearInterval(id);
-            });
-            this._heroAnimTimers = [];
+            ctx.fillStyle = 'rgba(11, 13, 18, 0.72)';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
 
-            container.innerHTML = `<span class="line">${lines.map(l => l[0]).join('')}</span>`;
-            requestAnimationFrame(() => hero.classList.add('is-ready'));
+            for (let j = i + 1; j < pts.length; j++) {
+                const q = pts[j];
+                const d = Math.hypot(p.x - q.x, p.y - q.y);
+                if (d < 155) {
+                    const alpha = (1 - d / 155) * 0.34;
+                    ctx.strokeStyle = `rgba(11, 13, 18, ${alpha})`;
+                    ctx.lineWidth = 1.25;
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(q.x, q.y);
+                    ctx.stroke();
+                }
+            }
+        }
+        rafId = requestAnimationFrame(loop);
+    };
+    loop();
 
-            const expandTimer = setTimeout(() => {
-                container.innerHTML = lines
-                    .map((text) => `<span class="line" data-target="${text}">${text[0]}</span>`)
-                    .join('');
+    this._constellationCleanup = () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        window.removeEventListener('resize', resize);
+        hero.removeEventListener('mousemove', onMove);
+        hero.removeEventListener('mouseleave', onLeave);
+    };
+},
+scrambleRole(target, duration = 900) {
+    if (this._roleInterval) clearInterval(this._roleInterval);
+    this.heroRoleHidden = false;
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    const start = performance.now();
+    this._roleInterval = setInterval(() => {
+        const progress = Math.min((performance.now() - start) / duration, 1);
+        const revealed = Math.floor(progress * target.length);
+        let out = '';
+        for (let i = 0; i < target.length; i++) {
+            if (i < revealed || target[i] === ' ') out += target[i];
+            else out += chars[Math.floor(Math.random() * chars.length)];
+        }
+        this.heroRoleText = out;
+        if (progress >= 1) {
+            clearInterval(this._roleInterval);
+            this._roleInterval = null;
+        }
+    }, 45);
+},
+playHeroTimeline() {
+    const container = document.getElementById('heroRefLines');
+    const hero = document.getElementById('home');
+    if (!container || !hero) return;
 
-                const spans = container.querySelectorAll('.line');
-                spans.forEach((span, lineIdx) => {
-                    const target = span.dataset.target;
-                    let i = 1;
-                    const lineDelay = setTimeout(() => {
-                        const timer = setInterval(() => {
-                            span.textContent = target.slice(0, i);
-                            i++;
-                            if (i > target.length) clearInterval(timer);
-                        }, 45);
-                        this._heroAnimTimers.push(timer);
-                    }, lineIdx * 180);
-                    this._heroAnimTimers.push(lineDelay);
-                });
-            }, 550);
+    this._heroTimelineActive = true;
+    this._heroAnimTimers.forEach((id) => {
+        clearTimeout(id);
+        clearInterval(id);
+    });
+    this._heroAnimTimers = [];
+    if (this._roleInterval) clearInterval(this._roleInterval);
 
-            this._heroAnimTimers.push(expandTimer);
+    const sleep = (ms) => new Promise((resolve) => {
+        const t = setTimeout(resolve, ms);
+        this._heroAnimTimers.push(t);
+    });
+
+    const setLines = (lines, offsets = [0, 0, 0]) => {
+        container.innerHTML = lines
+            .map((text, idx) => `<span class="line" style="transform: translateY(${offsets[idx] || 0}px)">${text}</span>`)
+            .join('');
+    };
+
+    const typeLines = async (lines, stepMs = 95, staggerMs = 280) => {
+        container.innerHTML = lines
+            .map((text) => `<span class="line" data-target="${text}">${text[0]}</span>`)
+            .join('');
+
+        const spans = Array.from(container.querySelectorAll('.line'));
+        await Promise.all(spans.map((span, lineIdx) => new Promise((resolve) => {
+            const target = span.dataset.target;
+            let i = 1;
+            const delay = setTimeout(() => {
+                const timer = setInterval(() => {
+                    span.textContent = target.slice(0, i);
+                    i++;
+                    if (i > target.length) {
+                        clearInterval(timer);
+                        resolve();
+                    }
+                }, stepMs);
+                this._heroAnimTimers.push(timer);
+            }, lineIdx * staggerMs);
+            this._heroAnimTimers.push(delay);
+        })));
+    };
+
+    hero.classList.add('is-ready');
+
+    const run = async () => {
+        while (this._heroTimelineActive) {
+            // Fase 1: Initial Hold
+            this.heroConverged = false;
+            container.classList.remove('is-expanded', 'is-collapsing');
+            setLines(['R', 'MAULANA'], [0, 0, 0]);
+            this.scrambleRole('INDUSTRIAL ENGINEERING', 850);
+            await sleep(3200);
+            if (!this._heroTimelineActive) break;
+
+            // Fase 2: Horizontal Expand
+            container.classList.add('is-expanded');
+            await typeLines(['RIFKI', 'MAULANA'], 95, 280);
+            this.scrambleRole('PPIC & DATA ANALYTICS', 900);
+            await sleep(2600);
+            if (!this._heroTimelineActive) break;
+
+            // Fase 3: Full Expand
+            await typeLines(['RIFKI', 'MAULANA', 'ENGINEER'], 90, 260);
+            this.scrambleRole('SUPPLY CHAIN & CAD', 900);
+            await sleep(2800);
+            if (!this._heroTimelineActive) break;
+
+            // Fase 4: Collapse & Converge ke 1 baris
+            container.classList.add('is-collapsing');
+            this.heroRoleHidden = true;
+            setLines(['RIFKI', 'MAULANA', 'ENGINEER'], [28, 0, -28]);
+            await sleep(650);
+            this.heroConverged = true;
+            this.scrambleRole('RIFKI MAULANA — INDUSTRIAL ENGINEER', 1050);
+            await sleep(4200);
+            if (!this._heroTimelineActive) break;
+
+            // Fase 5: Reverse Split balik ke awal
+            this.heroConverged = false;
+            container.classList.remove('is-expanded', 'is-collapsing');
+            setLines(['R', 'MAULANA'], [0, 0, 0]);
+            await sleep(1800);
+        }
+    };
+    run();
         },
         toggleAudioMenu(e) {
             e.stopPropagation();
@@ -876,7 +1073,7 @@ createApp({
     },
     mounted() {
         this.initConstellation();
-        this.playNameExpand(['RIFKI', 'MAULANA']);
+        this.playHeroTimeline();
 
         if (this.$refs.backgroundMusic) {
             this.$refs.backgroundMusic.volume = 0.3;
@@ -901,7 +1098,9 @@ createApp({
         }, 100);
     },
     unmounted() {
+        this._heroTimelineActive = false;
         if (this._constellationCleanup) this._constellationCleanup();
+        if (this._roleInterval) clearInterval(this._roleInterval);
         this._heroAnimTimers.forEach((id) => {
             clearTimeout(id);
             clearInterval(id);

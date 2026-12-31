@@ -647,6 +647,114 @@ class CursorEffects {
         }, 10);
     }
 }
+// Constellation / Node Network Background
+class ConstellationManager {
+    constructor(canvasId = 'constellation-canvas', containerSelector = '#home') {
+        this.canvas = document.getElementById(canvasId);
+        this.container = document.querySelector(containerSelector);
+        if (!this.canvas || !this.container) return;
+
+        this.ctx = this.canvas.getContext('2d');
+        this.mouse = { x: null, y: null, radius: 130 };
+        this.nodes = [];
+        this.rafId = null;
+
+        this.init();
+    }
+
+    init() {
+        this.resize();
+        const count = Math.min(85, Math.floor((this.width * this.height) / 14000));
+        this.nodes = Array.from({ length: count }, () => ({
+            x: Math.random() * this.width,
+            y: Math.random() * this.height,
+            vx: (Math.random() - 0.5) * 0.45,
+            vy: (Math.random() - 0.5) * 0.45,
+            r: Math.random() * 1.8 + 1
+        }));
+
+        window.addEventListener('resize', () => this.resize());
+        this.container.addEventListener('mousemove', (e) => {
+            const rect = this.container.getBoundingClientRect();
+            this.mouse.x = e.clientX - rect.left;
+            this.mouse.y = e.clientY - rect.top;
+        });
+        this.container.addEventListener('mouseleave', () => {
+            this.mouse.x = null;
+            this.mouse.y = null;
+        });
+
+        this.draw();
+    }
+
+    resize() {
+        if (!this.canvas || !this.container) return;
+        this.width = this.canvas.width = this.container.clientWidth;
+        this.height = this.canvas.height = this.container.clientHeight;
+    }
+
+    draw() {
+        this.ctx.clearRect(0, 0, this.width, this.height);
+
+        for (let i = 0; i < this.nodes.length; i++) {
+            const p = this.nodes[i];
+            p.x += p.vx;
+            p.y += p.vy;
+
+            if (p.x < 0 || p.x > this.width) p.vx *= -1;
+            if (p.y < 0 || p.y > this.height) p.vy *= -1;
+
+            if (this.mouse.x !== null && this.mouse.y !== null) {
+                const dx = p.x - this.mouse.x;
+                const dy = p.y - this.mouse.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist < this.mouse.radius && dist > 0) {
+                    p.x += (dx / dist) * 0.8;
+                    p.y += (dy / dist) * 0.8;
+                }
+            }
+
+            this.ctx.beginPath();
+            this.ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            this.ctx.fillStyle = 'rgba(118, 75, 162, 0.55)';
+            this.ctx.fill();
+
+            for (let j = i + 1; j < this.nodes.length; j++) {
+                const q = this.nodes[j];
+                const d = Math.hypot(p.x - q.x, p.y - q.y);
+                if (d < 115) {
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(p.x, p.y);
+                    this.ctx.lineTo(q.x, q.y);
+                    this.ctx.strokeStyle = `rgba(102, 126, 234, ${(1 - d / 115) * 0.25})`;
+                    this.ctx.lineWidth = 1;
+                    this.ctx.stroke();
+                }
+            }
+        }
+
+        this.rafId = requestAnimationFrame(() => this.draw());
+    }
+}
+
+// Kinetic Hero Reveal
+class HeroRevealManager {
+    constructor(delay = 120) {
+        this.delay = delay;
+        this.init();
+    }
+
+    init() {
+        const targets = document.querySelectorAll('#home .left-column, #home .right-column');
+        if (!targets.length) return;
+
+        requestAnimationFrame(() => {
+            setTimeout(() => {
+                targets.forEach((el) => el.classList.add('is-revealed'));
+            }, this.delay);
+        });
+    }
+}
 
 // Add animation keyframes dynamically
 const style = document.createElement('style');
@@ -666,6 +774,8 @@ document.head.appendChild(style);
 // Initialize everything when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
     // Initialize managers in correct order
+    const constellationManager = new ConstellationManager();
+    const heroRevealManager = new HeroRevealManager();
     const audioManager = new AudioManager();
     const languageManager = new LanguageManager(audioManager);
     const navigationManager = new NavigationManager(audioManager);
